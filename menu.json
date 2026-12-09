@@ -1,0 +1,14 @@
+[
+  { "id": "f1", "cat": "Food",   "e": "🍛", "name": "Jollof Rice & Chicken", "desc": "Smoky party jollof, grilled chicken, shito", "price": 55, "img": "images/jollof.jpg", "tag": "Bestseller" },
+  { "id": "f2", "cat": "Food",   "e": "🥘", "name": "Waakye Special", "desc": "Egg, fish, gari, spaghetti, shito", "price": 45, "img": "images/waakye.jpg", "tag": "Popular" },
+  { "id": "f3", "cat": "Food",   "e": "🍲", "name": "Banku & Tilapia", "desc": "Fresh grilled tilapia, pepper, onions", "price": 80, "img": "images/banku.jpg" },
+  { "id": "f4", "cat": "Food",   "e": "🍚", "name": "Fried Rice & Beef", "desc": "Veggie fried rice, spiced beef skewers", "price": 60, "img": "images/friedrice.jpg" },
+  { "id": "f5", "cat": "Food",   "e": "🍌", "name": "Kelewele Plate", "desc": "Spiced fried plantain with peanuts", "price": 25, "img": "images/kelewele.jpg", "tag": "Snack" },
+  { "id": "d1", "cat": "Drinks", "e": "🌺", "name": "Sobolo", "desc": "Chilled hibiscus, ginger and cloves", "price": 15, "img": "images/sobolo.jpg", "tag": "Fresh" },
+  { "id": "d2", "cat": "Drinks", "e": "🥭", "name": "Mango Smoothie", "desc": "Fresh mango, yoghurt, a little honey", "price": 25, "img": "images/mango.jpg" },
+  { "id": "d3", "cat": "Drinks", "e": "🥤", "name": "Soft Drink", "desc": "Coke, Fanta or Sprite", "price": 10, "img": "images/softdrink.jpg" },
+  { "id": "d4", "cat": "Drinks", "e": "💧", "name": "Bottled Water", "desc": "750ml", "price": 5, "img": "images/water.jpg" },
+  { "id": "e1", "cat": "Extras", "e": "🥚", "name": "Extra Egg", "desc": "Boiled egg", "price": 5, "img": "images/egg.jpg" },
+  { "id": "e2", "cat": "Extras", "e": "🌶️", "name": "Extra Shito", "desc": "Our house pepper sauce", "price": 8, "img": "images/shito.jpg" },
+  { "id": "e3", "cat": "Extras", "e": "🍗", "name": "Extra Chicken", "desc": "One grilled piece", "price": 20, "img": "images/chicken.jpg" }
+]
