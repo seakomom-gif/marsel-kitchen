@@ -1,0 +1,18 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Cart</title>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;700;800&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet"><link rel="stylesheet" href="style.css"></head><body>
+<div class="wrap"><div class="pagehead"><h1>Your cart</h1></div><div id="view"></div></div>
+<script src="app.js"></script><script>
+let placed = null;
+function render() {
+  if (placed) { $('view').innerHTML = `<div class="box" style="text-align:center"><h2>Order placed</h2><p>Order <b>${esc(placed.id)}</b> · ${money(placed.total)}</p><p>Delivering to: ${esc(placed.address)}</p><p class="note">Check your phone for an SMS confirmation.</p><div class="row2" style="justify-content:center;margin-top:14px"><a class="btn" href="orders.html">View my orders</a><a class="btn ghost" href="menu.html">Order more</a></div></div>`; return; }
+  if (!count()) { $('view').innerHTML = `<div class="box empty">Your cart is empty.<br><br><a class="btn" href="menu.html">Browse the menu</a></div>`; return; }
+  const lines = Object.entries(cart).map(([id, q]) => { const m = find(id); return `<div class="line"><img class="th" src="${esc(m.img || '')}" alt="" onerror="this.style.visibility='hidden'"><div class="mid"><b>${esc(m.name)}</b><br><span style="color:var(--mut)">${money(m.price)} each</span><br><span class="qty"><button data-d="-1" data-id="${id}">−</button><b>${q}</b><button data-d="1" data-id="${id}">+</button></span></div><b>${money(q * m.price)}</b></div>`; }).join('');
+  const pay = user ? `<label>Phone for your order SMS</label><input id="pPhone" inputmode="tel" value="${esc(user.phone.replace(/^233/, '0'))}"><label>Delivery address</label><textarea id="pAddr" rows="2" placeholder="House number, street, landmark, area">${esc(localStorage.getItem('addr') || '')}</textarea><label>Note (optional)</label><textarea id="pNote" rows="2" placeholder="Less pepper, no onions…"></textarea><p class="note">Demo payment: no real money is charged.</p><p class="err" id="pErr"></p><button class="btn mango" id="pGo" style="width:100%">Place order</button>`
+    : `<p class="note">Please log in or create an account to place your order.</p><button class="btn mango" style="width:100%;margin-top:12px" onclick="openAuth()">Log in</button><button class="btn ghost" style="width:100%;margin-top:8px" onclick="openAuth(true)">Create account</button>`;
+  $('view').innerHTML = `<div class="two"><div class="box">${lines}</div><div class="box"><h3>Order summary</h3><div class="tot"><span>Total</span><span>${money(total())}</span></div>${pay}<a class="btn ghost" href="menu.html" style="width:100%;margin-top:8px">Add more items</a></div></div>`;
+  if ($('pGo')) $('pGo').onclick = async () => { $('pGo').disabled = true;
+    try { placed = await api('/api/orders', { method: 'POST', body: { cart, phone: $('pPhone').value, note: $('pNote').value, address: $('pAddr').value } }); localStorage.setItem('addr', $('pAddr').value); cart = {}; saveCart(); head(); render(); confetti(); }
+    catch (e) { $('pErr').textContent = e.message; $('pGo').disabled = false; } };
+}
+boot(() => { window.onCart = render; window.onAuth = render; render(); });
+</script></body></html>

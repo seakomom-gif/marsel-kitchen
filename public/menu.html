@@ -1,0 +1,16 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Menu</title>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;700;800&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet"><link rel="stylesheet" href="style.css"></head><body>
+<div class="wrap"><div class="pagehead"><h1>Our menu</h1><p class="sub">All our food, drinks and extras in one place.</p></div>
+<div class="bar"><div class="tabs" id="tabs"></div><input id="q" type="search" placeholder="Search the menu…" aria-label="Search the menu"></div>
+<div id="sections" style="margin-top:14px"></div></div>
+<script src="app.js"></script><script>
+boot(() => {
+  const cats = [...new Set(menu.map(m => m.cat))];
+  $('tabs').innerHTML = cats.map(c => `<a class="tab" href="#${encodeURIComponent(c)}">${esc(c)}</a>`).join('');
+  const draw = () => { const q = $('q').value.trim().toLowerCase();
+    $('sections').innerHTML = cats.map(c => { const l = menu.filter(m => m.cat === c && (!q || (m.name + m.desc).toLowerCase().includes(q)));
+      return l.length ? `<section class="msec" id="${esc(c)}"><h2>${esc(c)}</h2><div class="grid">${l.map(card).join('')}</div></section>` : ''; }).join('') || '<p class="empty">Nothing matches that search.</p>';
+    if (!q && location.hash) { const e = document.getElementById(decodeURIComponent(location.hash.slice(1))); if (e) e.scrollIntoView(); } };
+  $('q').oninput = draw; draw();
+});
+</script></body></html>

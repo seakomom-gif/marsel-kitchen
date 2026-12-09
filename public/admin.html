@@ -1,0 +1,23 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Owner panel</title>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;700;800&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet"><link rel="stylesheet" href="style.css">
+<style>select{padding:8px 10px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);font-weight:600}.s-0{border-color:#D6402A}.s-1{border-color:#9b59b6}.s-2{border-color:#F4B223}.s-3{border-color:#4a90d9}.s-4{border-color:#2e9e5b}</style></head><body>
+<div class="wrap"><div class="pagehead"><p class="note">The "database" is the file <b>db.json</b> on the server. Change an order's status with the dropdown, and it saves straight away.</p></div>
+<div id="login" class="box"><label>Owner key</label><input id="akey" type="password"><button class="btn" id="aGo" style="margin-top:10px">Open</button><p class="err" id="aErr"></p></div><div id="data"></div></div>
+<script src="app.js"></script><script>
+let K = '', ST = [];
+const tbl = (h, rows) => `<div class="scroll"><table><tr>${h.map(x => `<th>${x}</th>`).join('')}</tr>${rows.map(r => `<tr>${r.map(c => `<td>${c}</td>`).join('')}</tr>`).join('') || `<tr><td colspan="${h.length}">Nothing yet</td></tr>`}</table></div>`;
+const sel = o => `<select class="st s-${ST.indexOf(o.status)}" data-id="${esc(o.id)}">${ST.map(s => `<option${s === o.status ? ' selected' : ''}>${s}</option>`).join('')}</select>`;
+async function load() {
+  const d = await api('/api/admin', { headers: { 'x-admin-key': K } }); ST = d.statuses; $('login').classList.add('hidden');
+  $('data').innerHTML = '<h2>Orders</h2>' + tbl(['ID', 'Customer', 'Items', 'Total', 'Time', 'Status'], d.orders.map(o => [o.id, esc(o.name) + '<br>' + o.phone + (o.address ? '<br><b>Deliver to:</b> ' + esc(o.address) : ''), o.lines.map(l => `${l.qty}× ${esc(l.name)}`).join('<br>') + (o.note ? `<br><i>Note: ${esc(o.note)}</i>` : ''), money(o.total), new Date(o.time).toLocaleString(), sel(o)]))
+   + '<h2>SMS log</h2>' + tbl(['Time', 'To', 'Message', 'Status'], d.sms.map(s => [new Date(s.time).toLocaleString(), s.to, esc(s.message), esc(s.status)]))
+   + '<h2>Accounts</h2>' + tbl(['Name', 'Phone'], d.users.map(u => [esc(u.name), u.phone]))
+   + '<h2>Saved carts</h2>' + tbl(['User', 'Cart'], Object.entries(d.carts).filter(([, c]) => Object.keys(c).length).map(([id, c]) => [esc((d.users.find(u => u.id === id) || {}).name || id), Object.entries(c).map(([k, q]) => `${q}× ${k}`).join(', ')]));
+}
+boot(() => {
+  $('aGo').onclick = async () => { K = $('akey').value; try { await load(); } catch (e) { $('aErr').textContent = e.message; } };
+  document.addEventListener('change', async e => { const s = e.target.closest('select.st'); if (!s) return;
+    try { await api('/api/admin/orders/' + encodeURIComponent(s.dataset.id), { method: 'PATCH', headers: { 'x-admin-key': K }, body: { status: s.value } }); s.className = 'st s-' + ST.indexOf(s.value); toast('Status saved: ' + s.value); }
+    catch (err) { toast(err.message); } });
+});
+</script></body></html>

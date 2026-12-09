@@ -1,0 +1,26 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Home</title>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;700;800&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet"><link rel="stylesheet" href="style.css"></head><body>
+<div class="hero"><div class="wrap"><h1>Craving <span class="swap" id="swap">jollof?</span></h1>
+<p>Freshly cooked, packed hot and sent to you. Pick your meal, check out in a minute, and we'll text you right away.</p>
+<div class="row2"><a href="menu.html" class="btn mango">Order now</a><a href="about.html" class="btn ghost" style="color:#fff;border-color:#fff8">About us</a></div>
+<div class="chips"><span>Cooked fresh</span><span>Fast delivery</span><span>SMS updates</span></div></div></div>
+<div class="ticker"><div id="tick"></div></div>
+<section class="s"><div class="wrap"><h2>What are you craving?</h2><p class="sub">Choose a section to see everything we serve.</p><div class="cats" id="cats"></div></div></section>
+<section class="s" style="padding-top:0"><div class="wrap"><h2>Customer favourites</h2><p class="sub">The dishes people order most.</p><div class="grid" id="fav"></div>
+<p style="text-align:center;margin-top:24px"><a class="btn ghost" href="menu.html">See the full menu</a></p></div></section>
+<section class="s" style="padding-top:0"><div class="wrap"><h2>How it works</h2><p class="sub">Three easy steps.</p><div class="steps">
+<div class="step"><h3>Pick your meal</h3><p>Browse food, drinks and extras and add what you like.</p></div>
+<div class="step"><h3>Check out</h3><p>Log in, confirm your phone number and place your order.</p></div>
+<div class="step"><h3>Get your SMS</h3><p>We text you the moment your order is received.</p></div></div></div></section>
+<section class="s" style="padding-top:0"><div class="wrap"><div class="cta"><h2>Hungry? Your meal is a few taps away.</h2><a class="btn mango" href="menu.html">Start your order</a></div></div></section>
+<script src="app.js"></script><script>
+boot(() => {
+  const cats = [...new Set(menu.map(m => m.cat))];
+  $('cats').innerHTML = cats.map(c => { const f = menu.find(m => m.cat === c && m.img), n = menu.filter(m => m.cat === c).length;
+    return `<a class="cat" href="menu.html#${encodeURIComponent(c)}" style="${f ? `background-image:url('${esc(f.img)}')` : ''}"><div><h3>${esc(c)}</h3><span>${n} item${n > 1 ? 's' : ''} →</span></div></a>`; }).join('');
+  const fav = menu.filter(m => m.tag).slice(0, 4); $('fav').innerHTML = (fav.length ? fav : menu.slice(0, 4)).map(card).join('');
+  const t = menu.map(m => `${m.name} ${money(m.price)}`).join('   •   '); $('tick').textContent = t + '   •   ' + t + '   •   ';
+  const w = ['jollof?', 'waakye?', 'banku?', 'sobolo?', 'kelewele?']; let i = 0;
+  setInterval(() => { const s = $('swap'); s.classList.add('out'); setTimeout(() => { i = (i + 1) % w.length; s.textContent = w[i]; s.classList.remove('out'); }, 350); }, 2600);
+});
+</script></body></html>

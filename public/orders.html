@@ -1,0 +1,18 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>My orders</title>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;700;800&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet"><link rel="stylesheet" href="style.css">
+<style>.trk{display:flex;gap:6px;margin:14px 0 4px}.trk div{flex:1;text-align:center;font-size:.72rem;color:var(--mut)}.trk div::before{content:"";display:block;height:6px;border-radius:99px;background:var(--line);margin-bottom:6px}.trk .on{color:var(--ink);font-weight:700}.trk .on::before{background:var(--mango)}.trk .done::before{background:#2e9e5b}</style></head><body>
+<div class="wrap"><div class="pagehead"><h1>My orders</h1><p class="sub">Status updates automatically every few seconds.</p></div><div id="view"></div></div>
+<script src="app.js"></script><script>
+const STEPS = ['Pending', 'Order accepted', 'Order preparing', 'Order transported', 'Order received'];
+async function render() {
+  if (!user) { $('view').innerHTML = `<div class="box empty">Log in to see your orders.<br><br><button class="btn" onclick="openAuth()">Log in</button> <button class="btn ghost" onclick="openAuth(true)">Create account</button></div>`; return; }
+  try { const list = await api('/api/orders');
+    $('view').innerHTML = list.length ? list.map(o => { const i = Math.max(0, STEPS.indexOf(o.status));
+      return `<div class="box"><div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap"><b>${esc(o.id)}</b><span style="color:var(--mut)">${new Date(o.time).toLocaleString()}</span></div>
+      <p style="margin:8px 0">${o.lines.map(l => `${l.qty}× ${esc(l.name)}`).join('<br>')}</p>${o.address ? `<p style="color:var(--mut);margin:0 0 8px">Delivery: ${esc(o.address)}</p>` : ''}<div class="tot"><span>Total</span><span>${money(o.total)}</span></div>
+      <div class="trk">${STEPS.map((s, k) => `<div class="${k < i || i === 4 ? 'done' : k === i ? 'on' : ''}">${s}</div>`).join('')}</div><p class="note">Status: <b>${esc(STEPS[i])}</b></p></div>`; }).join('')
+      : `<div class="box empty">No orders yet.<br><br><a class="btn" href="menu.html">Order something</a></div>`;
+  } catch (e) { $('view').innerHTML = `<div class="box empty">${esc(e.message)}</div>`; }
+}
+boot(() => { window.onAuth = render; render(); setInterval(() => { if (user) render(); }, 10000); });
+</script></body></html>
